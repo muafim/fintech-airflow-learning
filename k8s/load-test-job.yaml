@@ -1,0 +1,54 @@
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: fintech-loadtest-incluster
+  namespace: fintech-demo
+
+spec:
+  backoffLimit: 0
+
+  template:
+    spec:
+      restartPolicy: Never
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+
+      containers:
+        - name: load-generator
+          image: fintech-fraud-api:v2
+          imagePullPolicy: IfNotPresent
+
+          workingDir: /tmp
+
+          command:
+            - python
+            - /benchmark/load_test_api.py
+
+          args:
+            - --url
+            - http://fintech-fraud-api.fintech-demo.svc.cluster.local:80
+            - --requests
+            - "300"
+            - --concurrency
+            - "5"
+
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "300m"
+              memory: "384Mi"
+
+          volumeMounts:
+            - name: benchmark-script
+              mountPath: /benchmark
+              readOnly: true
+
+      volumes:
+        - name: benchmark-script
+          configMap:
+            name: fintech-loadtest-script
