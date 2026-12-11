@@ -192,3 +192,12 @@ def home():
         "health": "/health",
         "model_version": MODEL_VERSION
     }
+
+
+@app.get("/version")
+def get_version():
+    return {
+        "api_version": "v2",
+        "model_version": MODEL_VERSION,
+        "service": "fintech-fraud-api",
+    }
