@@ -7,3 +7,5 @@ __pycache__/
 *.log
 data/*.sqlite
 reports/*.json
+data/*.jsonl
+models/*.joblib
