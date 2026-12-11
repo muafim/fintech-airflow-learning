@@ -44,7 +44,9 @@ async def benchmark(args):
 
     limits = httpx.Limits(
         max_connections=args.concurrency,
-        max_keepalive_connections=args.concurrency,
+        max_keepalive_connections=(
+            0 if args.no_keepalive else args.concurrency
+        ),
     )
 
     async with httpx.AsyncClient(
@@ -223,6 +225,12 @@ def main():
         "--timeout",
         type=float,
         default=10.0,
+    )
+
+    parser.add_argument(
+        "--no-keepalive",
+        action="store_true",
+        help="Disable connection reuse for Service distribution testing",
     )
 
     args = parser.parse_args()

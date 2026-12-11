@@ -31,16 +31,17 @@ spec:
             - --url
             - http://fintech-fraud-api.fintech-demo.svc.cluster.local:80
             - --requests
-            - "300"
+            - "2000"
             - --concurrency
-            - "5"
+            - "10"
+            - --no-keepalive
 
           resources:
             requests:
-              cpu: "50m"
+              cpu: "100m"
               memory: "64Mi"
             limits:
-              cpu: "300m"
+              cpu: "1000m"
               memory: "384Mi"
 
           volumeMounts:
