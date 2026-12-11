@@ -1,0 +1,17 @@
+
+.git/
+.github/
+.venv/
+.airflow_home/
+__pycache__/
+.pytest_cache/
+.env
+*.pyc
+*.log
+*.sqlite
+*.joblib
+*.jsonl
+data/
+reports/
+models/
+tests/
