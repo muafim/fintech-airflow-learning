@@ -1,0 +1,92 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fintech-fraud-api
+  labels:
+    app: fintech-fraud-api
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: fintech-fraud-api
+
+  template:
+    metadata:
+      labels:
+        app: fintech-fraud-api
+
+    spec:
+      containers:
+        - name: fraud-api
+          image: fintech-fraud-api:v1
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: http
+              containerPort: 8000
+
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "768Mi"
+
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 3
+            failureThreshold: 20
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+          volumeMounts:
+            - name: model-volume
+              mountPath: /app/models
+              readOnly: true
+
+      volumes:
+        - name: model-volume
+          configMap:
+            name: fintech-fraud-model
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fintech-fraud-api
+
+spec:
+  type: ClusterIP
+
+  selector:
+    app: fintech-fraud-api
+
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
+      protocol: TCP
